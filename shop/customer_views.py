@@ -19,7 +19,16 @@ from .shipping import carrier_tracking_url
 
 logger = logging.getLogger(__name__)
 
-DOWNLOAD_STORAGE_EXCEPTIONS = (CloudinaryError, RequestException, OSError)
+# ValueError/TypeError cover a misconfigured Cloudinary SDK
+# (e.g. missing api_secret when signing the delivery URL): the buyer
+# must get a clean 503, not a 500.
+DOWNLOAD_STORAGE_EXCEPTIONS = (
+    CloudinaryError,
+    RequestException,
+    OSError,
+    ValueError,
+    TypeError,
+)
 
 
 def _customer_orders(user):
