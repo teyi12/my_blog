@@ -12,7 +12,7 @@ from io import BytesIO
 from unittest.mock import MagicMock, patch
 
 from django.contrib.auth import get_user_model
-from django.test import SimpleTestCase, TestCase
+from django.test import SimpleTestCase, TestCase, override_settings
 from django.urls import reverse
 from django.utils import translation
 
@@ -203,7 +203,22 @@ class DigitalDeliveryTests(TestCase):
 
 
 class PrivateRawStorageTests(SimpleTestCase):
-    """The storage must address raw, authenticated Cloudinary assets."""
+    """The storage must address raw, authenticated Cloudinary assets.
+
+    Regression context (2026-12-12, second failure): after the switch
+    to raw/authenticated storage the paid download still answered
+    "temporairement indisponible". The upload used folder+use_filename
+    and the read path prepended the MEDIA_URL prefix to the stored
+    name, so the signed delivery URL could address a public ID that
+    does not match the stored asset (folder mode dependent) and
+    Cloudinary rejected it. These tests pin the explicit round-trip.
+    """
+
+    def _response(self, status_code, content=b"%PDF-1.4 guide"):
+        response = MagicMock(status_code=status_code)
+        response.content = content
+        response.headers = {}
+        return response
 
     def test_signed_url_uses_raw_authenticated_delivery(self):
         storage = PrivateRawCloudinaryStorage()
@@ -211,23 +226,17 @@ class PrivateRawStorageTests(SimpleTestCase):
             "shop.storage.cloudinary.utils.cloudinary_url",
             return_value=("https://example.test/signed", {}),
         ) as cloudinary_url:
-            url = storage.url("produits/fichiers/guide.pdf")
+            url = storage.url("media/produits/fichiers/guide.pdf")
         self.assertEqual(url, "https://example.test/signed")
-        _args, kwargs = cloudinary_url.call_args
+        args, kwargs = cloudinary_url.call_args
+        # The stored public ID is used exactly as returned by the
+        # upload response: no extra media/ prefix is prepended.
+        self.assertEqual(args[0], "media/produits/fichiers/guide.pdf")
         self.assertEqual(kwargs["resource_type"], "raw")
         self.assertEqual(kwargs["type"], "authenticated")
         self.assertTrue(kwargs["sign_url"])
 
-    def test_open_404_raises_file_not_found(self):
-        storage = PrivateRawCloudinaryStorage()
-        response = MagicMock(status_code=404)
-        with patch.object(
-            storage, "_signed_url", return_value="https://example.test/x"
-        ), patch("shop.storage.requests.get", return_value=response):
-            with self.assertRaises(FileNotFoundError):
-                storage.open("produits/fichiers/guide.pdf", "rb")
-
-    def test_save_uploads_raw_authenticated(self):
+    def test_save_uploads_with_explicit_public_id(self):
         storage = PrivateRawCloudinaryStorage()
         with patch(
             "shop.storage.cloudinary.uploader.upload",
@@ -238,5 +247,117 @@ class PrivateRawStorageTests(SimpleTestCase):
             )
         self.assertEqual(name, "media/produits/fichiers/guide.pdf")
         _args, kwargs = upload.call_args
+        # Explicit public_id (extension included, as required for raw
+        # assets) instead of folder+use_filename, whose returned
+        # public_id depends on the folder mode.
+        self.assertEqual(
+            kwargs["public_id"], "media/produits/fichiers/guide.pdf"
+        )
+        self.assertNotIn("folder", kwargs)
+        self.assertNotIn("use_filename", kwargs)
         self.assertEqual(kwargs["resource_type"], "raw")
         self.assertEqual(kwargs["type"], "authenticated")
+
+    def test_open_tries_stored_public_id_exactly_first(self):
+        # Asset uploaded by the previous version in a dynamic-folder
+        # environment: Cloudinary returned a public_id without the
+        # media/ prefix and that is what the database stores. The old
+        # read path prepended media/ and Cloudinary rejected the
+        # signed URL for the non-matching public ID.
+        storage = PrivateRawCloudinaryStorage()
+        signed_for = []
+
+        def fake_signed_url(public_id):
+            signed_for.append(public_id)
+            return f"https://example.test/{public_id}"
+
+        with patch.object(storage, "_signed_url", side_effect=fake_signed_url), patch(
+            "shop.storage.requests.request",
+            return_value=self._response(200),
+        ):
+            content = storage.open("produits/fichiers/guide.pdf", "rb").read()
+        self.assertEqual(content, b"%PDF-1.4 guide")
+        self.assertEqual(signed_for, ["produits/fichiers/guide.pdf"])
+
+    def test_open_falls_back_to_prefixed_public_id(self):
+        # Legacy snapshot from the upload_to path, asset stored under
+        # the prefixed public ID: first candidate 404s, second serves.
+        storage = PrivateRawCloudinaryStorage()
+        responses = [self._response(404), self._response(200)]
+        with patch.object(
+            storage, "_signed_url", side_effect=lambda pid: f"https://x/{pid}"
+        ), patch(
+            "shop.storage.requests.request", side_effect=responses
+        ):
+            content = storage.open("produits/fichiers/guide.pdf", "rb").read()
+        self.assertEqual(content, b"%PDF-1.4 guide")
+
+    def test_open_falls_back_to_private_download_url(self):
+        # Signed CDN delivery rejected (401, e.g. delivery
+        # restriction): the signed private download endpoint serves.
+        storage = PrivateRawCloudinaryStorage()
+        responses = [
+            self._response(401),
+            self._response(401),
+            self._response(200),
+        ]
+        with patch.object(
+            storage, "_signed_url", side_effect=lambda pid: f"https://x/{pid}"
+        ), patch.object(
+            storage,
+            "_private_download_url",
+            side_effect=lambda pid: f"https://api/{pid}",
+        ), patch(
+            "shop.storage.requests.request", side_effect=responses
+        ):
+            content = storage.open(
+                "media/produits/fichiers/guide.pdf", "rb"
+            ).read()
+        self.assertEqual(content, b"%PDF-1.4 guide")
+
+    def test_open_404_everywhere_raises_file_not_found(self):
+        storage = PrivateRawCloudinaryStorage()
+        with patch.object(
+            storage, "_signed_url", return_value="https://example.test/x"
+        ), patch.object(
+            storage, "_private_download_url", return_value="https://api/x"
+        ), patch(
+            "shop.storage.requests.request", return_value=self._response(404)
+        ):
+            with self.assertRaises(FileNotFoundError):
+                storage.open("produits/fichiers/guide.pdf", "rb")
+
+    def test_open_rejected_everywhere_raises_os_error(self):
+        storage = PrivateRawCloudinaryStorage()
+        with patch.object(
+            storage, "_signed_url", return_value="https://example.test/x"
+        ), patch.object(
+            storage, "_private_download_url", return_value="https://api/x"
+        ), patch(
+            "shop.storage.requests.request", return_value=self._response(401)
+        ):
+            with self.assertRaises(OSError):
+                storage.open("produits/fichiers/guide.pdf", "rb")
+
+    @override_settings(
+        CLOUDINARY_STORAGE={
+            "CLOUD_NAME": "demo-cloud",
+            "API_KEY": "123456",
+            "API_SECRET": "test-secret",
+        }
+    )
+    def test_storage_configures_cloudinary_sdk_from_settings(self):
+        # The SDK must not depend on django-cloudinary-storage having
+        # been imported in the worker serving the download.
+        storage = PrivateRawCloudinaryStorage()
+        with patch("shop.storage.cloudinary.config") as config, patch(
+            "shop.storage.cloudinary.utils.cloudinary_url",
+            return_value=("https://example.test/signed", {}),
+        ):
+            storage.url("media/produits/fichiers/guide.pdf")
+        config.assert_called_with(
+            cloud_name="demo-cloud",
+            api_key="123456",
+            api_secret="test-secret",
+            secure=True,
+        )
