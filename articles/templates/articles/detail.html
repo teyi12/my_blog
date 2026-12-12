@@ -1,5 +1,5 @@
 {% extends 'template_base.html' %}
-{% load i18n static %}
+{% load i18n static article_content %}
 
 {% block titre %}{{ article.titre }} — Teyilawson{% endblock %}
 
@@ -46,7 +46,7 @@
   <div class="article-reading-layout" data-article-section="content">
     <div class="article-reading-main">
       <div class="article-body">
-        {{ article.contenu|linebreaks }}
+        {{ article.contenu|render_article_content }}
       </div>
 
       {% if user.is_staff or article.auteur == user %}

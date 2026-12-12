@@ -1,4 +1,5 @@
 import json
+import re
 from html import unescape
 from urllib.parse import urlsplit, urlunsplit
 
@@ -97,6 +98,11 @@ STATIC_PAGE_METADATA = {
 def clean_description(value, length=160):
     """Return plain, compact text suitable for a metadata attribute."""
     plain_text = unescape(strip_tags(str(value or "")))
+    # Article bodies use light Markdown (## headings, **bold**,
+    # [label](url)); metadata must show the words, not the markers.
+    plain_text = re.sub(r"\[([^\]]+)\]\([^)\s]+\)", r"\1", plain_text)
+    plain_text = re.sub(r"(?m)^#{1,6}\s+", "", plain_text)
+    plain_text = plain_text.replace("**", "")
     compact_text = " ".join(plain_text.split())
     return Truncator(compact_text).chars(length)
 
