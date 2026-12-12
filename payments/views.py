@@ -60,6 +60,18 @@ stripe.api_key = settings.STRIPE_SECRET_KEY
 STRIPE_ORDER_CANCEL_TOKEN_SALT = "payments.stripe-order-cancel"
 
 
+def _with_shipping_requirement(queryset):
+    """Keep orders that may be paid: address present, or digital-only."""
+    return queryset.annotate(
+        has_physical_line=Exists(
+            LigneCommande.objects.filter(
+                commande_id=OuterRef("pk"),
+                fichier_nom_stockage_snapshot="",
+            )
+        )
+    ).filter(Q(adresse__isnull=False) | Q(has_physical_line=False))
+
+
 # ================================================================
 # CHOIX / RÉCAPITULATIF AVANT PAIEMENT
 # ================================================================
@@ -70,12 +82,13 @@ def choice(request, order_id=None):
         return redirect("shop:checkout")
 
     commande = get_object_or_404(
-        Commande.objects.filter(lignes__isnull=False).distinct(),
+        _with_shipping_requirement(
+            Commande.objects.filter(lignes__isnull=False).distinct()
+        ),
         id=order_id,
         client=request.user,
         payment_status__in=("PENDING", "PROCESSING", "FAILED", "CANCELED"),
         cancellation__isnull=True,
-        adresse__isnull=False,
         total__gt=0,
     )
 
@@ -88,12 +101,13 @@ def choice(request, order_id=None):
 
 def _get_payable_order(request, order_id):
     return get_object_or_404(
-        Commande.objects.filter(lignes__isnull=False).distinct(),
+        _with_shipping_requirement(
+            Commande.objects.filter(lignes__isnull=False).distinct()
+        ),
         id=order_id,
         client=request.user,
         payment_status="PENDING",
         cancellation__isnull=True,
-        adresse__isnull=False,
         total__gt=0,
     )
 
@@ -240,6 +254,12 @@ def _reserve_payment(request, order_id, channel):
                     has_cancellation=Exists(
                         OrderCancellation.objects.filter(commande_id=OuterRef("pk"))
                     ),
+                    has_physical_line=Exists(
+                        LigneCommande.objects.filter(
+                            commande_id=OuterRef("pk"),
+                            fichier_nom_stockage_snapshot="",
+                        )
+                    ),
                 )
                 .filter(
                     client=request.user,
@@ -251,8 +271,10 @@ def _reserve_payment(request, order_id, channel):
                         "FAILED",
                         "CANCELED",
                     ),
-                    adresse__isnull=False,
                     total__gt=0,
+                )
+                .filter(
+                    Q(adresse__isnull=False) | Q(has_physical_line=False)
                 )
             )
             commande = get_object_or_404(

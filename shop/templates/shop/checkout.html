@@ -33,9 +33,15 @@
       <div class="checkout-section-heading">
         <span class="checkout-section-icon"><i class="fa-regular fa-address-card" aria-hidden="true"></i></span>
         <div>
+          {% if is_digital_only %}
+          <span class="eyebrow">{% translate "Produit numérique" %}</span>
+          <h2 id="checkout-address-title">{% translate "Aucune adresse de livraison nécessaire" %}</h2>
+          <p>{% translate "Disponible après confirmation du paiement." %}</p>
+          {% else %}
           <span class="eyebrow">{% translate "Vos coordonnées" %}</span>
           <h2 id="checkout-address-title">{% translate "Adresse de livraison" %}</h2>
           <p>{% translate "Ces informations seront associées à cette commande." %}</p>
+          {% endif %}
         </div>
       </div>
 
@@ -60,6 +66,7 @@
           <div class="alert alert-danger" role="alert">{% translate "Le panier contient une quantité indisponible. Revenez au panier pour la corriger." %}</div>
         {% endif %}
 
+        {% if not is_digital_only %}
         <div class="checkout-field checkout-field-full">
           <label for="{{ form.rue.id_for_label }}">{{ form.rue.label }}</label>
           {{ form.rue }}
@@ -89,6 +96,8 @@
           {{ form.telephone }}
           {% if form.telephone.errors %}<ul class="checkout-field-error" id="{{ form.telephone.auto_id }}_error">{% for error in form.telephone.errors %}<li>{{ error }}</li>{% endfor %}</ul>{% endif %}
         </div>
+
+        {% endif %}
 
         <div class="checkout-submit">
           <button type="submit" class="btn btn-brand btn-lg" {% if cart_has_stock_issue %}disabled aria-disabled="true"{% endif %}>

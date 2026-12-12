@@ -89,8 +89,15 @@ def safe_order_download_filename(storage_name):
 
 
 def product_file_storage():
-    """Return the configured product-file storage without requiring a product."""
-    return Produit._meta.get_field("fichier").storage
+    """Return the dedicated storage for paid digital product files.
+
+    Kept as a callable so the field deconstructs to this function in
+    migrations, whatever backend the current environment configures
+    (private raw Cloudinary in production, filesystem locally).
+    """
+    from django.core.files.storage import storages
+
+    return storages["produits_fichiers"]
 
 
 def order_product_snapshot_name(product, language_code):
@@ -142,7 +149,12 @@ class Produit(models.Model):
     description = models.TextField(blank=True)
     prix = models.DecimalField(max_digits=10, decimal_places=2)
     image = models.ImageField(upload_to="produits/", blank=True, null=True)
-    fichier = models.FileField(upload_to="produits/fichiers/", blank=True, null=True)
+    fichier = models.FileField(
+        upload_to="produits/fichiers/",
+        storage=product_file_storage,
+        blank=True,
+        null=True,
+    )
     stock = models.IntegerField(
         null=True,
         blank=True,
@@ -423,6 +435,11 @@ class Commande(models.Model):
         if not self.pk or not self.lignes.exists():
             return False
         return not self.lignes.filter(fichier_nom_stockage_snapshot="").exists()
+
+    @property
+    def requires_shipping_address(self):
+        """A shipping address is only needed for physical lines."""
+        return not self.is_digital_only
 
 
 class OrderCancellation(models.Model):
@@ -897,6 +914,11 @@ class Cart(models.Model):
 
     def total_articles(self):
         return sum(item.quantite for item in self.items.all())
+
+    @property
+    def is_digital_only(self):
+        items = list(self.items.all())
+        return bool(items) and all(item.produit.est_numerique for item in items)
 
     def recalculate(self):
         for item in self.items.all():

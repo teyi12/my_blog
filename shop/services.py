@@ -63,12 +63,20 @@ def _finalize_paid_order_once(order_id):
             commit_order_stock(commande.id)
             if commande.payment_status == "SUCCESS" and commande.fulfillment_status == "WAITING_PAYMENT":
                 old_fulfillment_status = commande.fulfillment_status
-                commande.fulfillment_status = "TO_PREPARE"
-                commande.save(update_fields=["fulfillment_status"])
+                # Digital-only orders are delivered by the download
+                # itself: no preparation or shipping step.
+                commande.fulfillment_status = (
+                    "DELIVERED" if commande.is_digital_only else "TO_PREPARE"
+                )
+                update_fields = ["fulfillment_status"]
+                if commande.fulfillment_status == "DELIVERED":
+                    commande.delivered_at = timezone.now()
+                    update_fields.append("delivered_at")
+                commande.save(update_fields=update_fields)
                 record_system_fulfillment_event(
                     commande,
                     old_fulfillment_status,
-                    "TO_PREPARE",
+                    commande.fulfillment_status,
                     action="payment-confirmed",
                 )
             ensure_order_receipt(
@@ -108,10 +116,19 @@ def _finalize_paid_order_once(order_id):
         commande.payment_status = "SUCCESS"
         old_fulfillment_status = commande.fulfillment_status
         if commande.fulfillment_status == "WAITING_PAYMENT":
-            commande.fulfillment_status = "TO_PREPARE"
+            commande.fulfillment_status = (
+                "DELIVERED" if commande.is_digital_only else "TO_PREPARE"
+            )
+            if commande.fulfillment_status == "DELIVERED":
+                commande.delivered_at = timezone.now()
         commande.cart_finalized_at = timezone.now()
         commande.save(
-            update_fields=["payment_status", "fulfillment_status", "cart_finalized_at"]
+            update_fields=[
+                "payment_status",
+                "fulfillment_status",
+                "cart_finalized_at",
+                "delivered_at",
+            ]
         )
         if old_fulfillment_status != commande.fulfillment_status:
             record_system_fulfillment_event(
