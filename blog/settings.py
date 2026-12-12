@@ -347,6 +347,17 @@ def get_media_storage_backend(is_production):
     )
 
 
+def get_product_file_storage_backend(is_production):
+    # Paid digital files (PDF guides) must not use the image media
+    # storage: they are raw assets with authenticated delivery, only
+    # reachable through the post-purchase download view.
+    return (
+        "shop.storage.PrivateRawCloudinaryStorage"
+        if is_production
+        else "django.core.files.storage.FileSystemStorage"
+    )
+
+
 if IS_PRODUCTION:
     CLOUDINARY_CLOUD_NAME = os.getenv("CLOUDINARY_CLOUD_NAME", "").strip()
     CLOUDINARY_API_KEY = os.getenv("CLOUDINARY_API_KEY", "").strip()
@@ -376,6 +387,9 @@ if IS_PRODUCTION:
 STORAGES = {
     "default": {
         "BACKEND": get_media_storage_backend(IS_PRODUCTION),
+    },
+    "produits_fichiers": {
+        "BACKEND": get_product_file_storage_backend(IS_PRODUCTION),
     },
     "staticfiles": {
         "BACKEND": (

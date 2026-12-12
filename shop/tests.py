@@ -74,7 +74,9 @@ class CheckoutFlowTests(TestCase):
         self.assertEqual(order.source_cart, self.cart)
         self.assertEqual(order.total, Decimal("25.00"))
         self.assertEqual(order.payment_status, "PENDING")
-        self.assertEqual(Adresse.objects.filter(utilisateur=self.user).count(), 1)
+        # Digital-only cart: no shipping address is collected.
+        self.assertEqual(Adresse.objects.filter(utilisateur=self.user).count(), 0)
+        self.assertIsNone(order.adresse)
         line = LigneCommande.objects.get(commande=order)
         self.assertEqual(line.source_cart_item, self.cart_item)
         self.assertEqual(line.quantite, 2)
@@ -108,7 +110,7 @@ class CheckoutFlowTests(TestCase):
         self.assertContains(response, "Votre commande est prête pour le paiement.")
         self.assertContains(response, f"Commande #{order.id}")
         self.assertContains(response, self.product.nom)
-        self.assertContains(response, "1 rue du Test")
+        self.assertNotContains(response, "1 rue du Test")
         self.assertContains(response, "Montant de la commande")
         self.assertContains(response, order.currency)
         self.assertContains(response, "Choisir un moyen de paiement")
@@ -123,7 +125,7 @@ class CheckoutFlowTests(TestCase):
         self.assertEqual(first_response.status_code, 302)
         self.assertEqual(second_response.status_code, 302)
         self.assertEqual(Commande.objects.filter(checkout_token=token).count(), 1)
-        self.assertEqual(Adresse.objects.filter(utilisateur=self.user).count(), 1)
+        self.assertEqual(Adresse.objects.filter(utilisateur=self.user).count(), 0)
         self.assertEqual(LigneCommande.objects.count(), 1)
 
     def test_cart_changes_after_checkout_do_not_change_the_order(self):

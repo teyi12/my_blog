@@ -192,7 +192,7 @@ class CartCheckoutPremiumUITests(TestCase):
         self.assertNotContains(response, ">Gratuite<")
         self.assertNotContains(response, ">Livraison<")
 
-    def test_checkout_keeps_address_collection_for_physical_digital_and_mixed_carts(self):
+    def test_checkout_address_collection_only_for_physical_or_mixed_carts(self):
         digital = Produit.objects.create(
             nom="Guide numérique",
             slug="guide-numerique-checkout-ui",
@@ -217,7 +217,11 @@ class CartCheckoutPremiumUITests(TestCase):
                 response = self.client.get(reverse("shop:checkout"))
                 self.assertEqual(response.status_code, 200)
                 self.assertContains(response, 'action="{}"'.format(reverse("shop:checkout")))
-                self.assertContains(response, 'name="rue"')
+                if products == [digital]:
+                    # Digital-only cart: no shipping address form.
+                    self.assertNotContains(response, 'name="rue"')
+                else:
+                    self.assertContains(response, 'name="rue"')
 
     def test_anonymous_users_are_redirected_from_cart_and_checkout(self):
         self.client.logout()

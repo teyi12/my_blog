@@ -670,6 +670,7 @@ class CheckoutView(LoginRequiredMixin, View):
             "form": form,
             "checkout_token": uuid.uuid4(),
             "cart_has_stock_issue": bool(stock_issues),
+            "is_digital_only": cart.is_digital_only,
         })
 
     def post(self, request, *args, **kwargs):
@@ -681,11 +682,18 @@ class CheckoutView(LoginRequiredMixin, View):
             messages.error(request, _("Session de checkout invalide. Veuillez réessayer."))
             return redirect("shop:checkout")
 
-        if form.is_valid():
-            address_data = {
-                field: form.cleaned_data[field]
-                for field in ("rue", "ville", "code_postal", "pays", "telephone")
-            }
+        cart = Cart.objects.filter(user=request.user, actif=True).first()
+        is_digital_only = bool(cart and cart.is_digital_only)
+        if is_digital_only or form.is_valid():
+            # A cart of digital products only needs no shipping address.
+            address_data = (
+                None
+                if is_digital_only
+                else {
+                    field: form.cleaned_data[field]
+                    for field in ("rue", "ville", "code_postal", "pays", "telephone")
+                }
+            )
 
             def create_order():
                 with transaction.atomic():
@@ -708,9 +716,20 @@ class CheckoutView(LoginRequiredMixin, View):
                     if not items:
                         return None
 
-                    adresse = Adresse.objects.create(
-                        utilisateur=request.user,
-                        **address_data,
+                    if address_data is None and any(
+                        not item.produit.est_numerique for item in items
+                    ):
+                        # Cart gained a physical product since the
+                        # address form was skipped: start over.
+                        return "ADDRESS_REQUIRED"
+
+                    adresse = (
+                        Adresse.objects.create(
+                            utilisateur=request.user,
+                            **address_data,
+                        )
+                        if address_data is not None
+                        else None
                     )
                     total = sum(
                         (item.produit.prix * item.quantite for item in items),
@@ -771,6 +790,7 @@ class CheckoutView(LoginRequiredMixin, View):
                     "form": form,
                     "checkout_token": checkout_token,
                     "cart_has_stock_issue": True,
+                    "is_digital_only": cart.is_digital_only if cart else False,
                 }, status=409)
             except IntegrityError:
                 commande = Commande.objects.filter(
@@ -802,7 +822,18 @@ class CheckoutView(LoginRequiredMixin, View):
                         "total": cart.total() if cart else Decimal("0.00"),
                         "form": form,
                         "checkout_token": checkout_token,
+                        "is_digital_only": cart.is_digital_only if cart else False,
                     }, status=409)
+
+            if commande == "ADDRESS_REQUIRED":
+                messages.error(
+                    request,
+                    _(
+                        "Votre panier contient un produit physique : "
+                        "une adresse de livraison est nécessaire."
+                    ),
+                )
+                return redirect("shop:checkout")
 
             if not commande:
                 messages.warning(request, _("Votre panier est vide."))
@@ -823,6 +854,7 @@ class CheckoutView(LoginRequiredMixin, View):
             "form": form,
             "checkout_token": checkout_token,
             "cart_has_stock_issue": bool(cart_stock_issues(cart)),
+            "is_digital_only": cart.is_digital_only,
         })
 
 
