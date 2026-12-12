@@ -873,6 +873,13 @@ a.shop-category:hover {
 }
 
 .product-description {
+  /* The full description must stay visible on the product page: the
+     line-clamp truncation is reserved for shop cards
+     (.shop-card-description). */
+  display: block;
+  max-height: none;
+  overflow: visible;
+  -webkit-line-clamp: unset;
   padding-block: var(--space-5);
   border-top: 1px solid var(--border-subtle);
   border-bottom: 1px solid var(--border-subtle);
