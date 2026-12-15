@@ -485,3 +485,7 @@
   font-size: .68rem; letter-spacing: .08em; text-transform: uppercase;
   backdrop-filter: blur(4px);
 }
+
+/* Theme portfolio etape 3 : voile bas renforce, badges au-dessus */
+.article-card-media::after { height: 72%; background: linear-gradient(to top, rgb(10 14 21 / .72), rgb(10 14 21 / .18) 55%, transparent); }
+.article-badges { z-index: 2; }

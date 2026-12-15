@@ -848,3 +848,7 @@
   backdrop-filter: blur(4px);
 }
 .home-play-icon { z-index: 1; color: #fff; background: rgb(10 14 21 / .45); border: 1px solid rgb(255 255 255 / .5); backdrop-filter: blur(4px); }
+
+/* Theme portfolio etape 3 : voile bas renforce, badges et lecture au-dessus */
+.home-card-media::after, .home-product-media::after { height: 72%; background: linear-gradient(to top, rgb(10 14 21 / .72), rgb(10 14 21 / .18) 55%, transparent); }
+.home-product-badge, .home-play-icon { z-index: 2; }

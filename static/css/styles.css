@@ -594,3 +594,29 @@ input[type="file"]::file-selector-button {
   .account-name { max-width: 150px; } .footer-grid { grid-template-columns: 1fr; } .footer-brand { grid-column: auto; }
 }
 @media (prefers-reduced-motion: reduce) { *, *::before, *::after { scroll-behavior: auto !important; transition-duration: .01ms !important; animation-duration: .01ms !important; animation-iteration-count: 1 !important; } }
+
+/* Theme portfolio etape 3 : gros titre blanc sur l'en-tete en degrade */
+.card-overlay-title {
+  position: absolute;
+  z-index: 2;
+  right: var(--space-4, 1rem);
+  bottom: var(--space-4, 1rem);
+  left: var(--space-4, 1rem);
+  margin: 0;
+  color: #fff;
+  font-family: var(--font-display);
+  font-size: clamp(1.55rem, 2.6vw, 2.35rem);
+  font-weight: 800;
+  line-height: 1.02;
+  letter-spacing: -.01em;
+  text-shadow: 0 2px 14px rgb(10 14 21 / .45);
+  display: -webkit-box;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 3;
+  overflow: hidden;
+  overflow-wrap: anywhere;
+  pointer-events: none;
+}
+@media (max-width: 767.98px) {
+  .card-overlay-title { font-size: clamp(1.35rem, 6vw, 1.8rem); }
+}

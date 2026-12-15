@@ -516,3 +516,7 @@
   backdrop-filter: blur(4px);
 }
 .video-play-icon { z-index: 1; background: rgb(10 14 21 / .45); backdrop-filter: blur(4px); }
+
+/* Theme portfolio etape 3 : voile bas renforce, badges et lecture au-dessus */
+.video-card-media::after { height: 72%; background: linear-gradient(to top, rgb(10 14 21 / .72), rgb(10 14 21 / .18) 55%, transparent); }
+.video-badges, .video-play-icon { z-index: 2; }

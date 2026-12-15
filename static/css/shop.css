@@ -1219,3 +1219,8 @@ a.shop-category:hover {
   backdrop-filter: blur(4px);
 }
 .shop-view-product { z-index: 1; }
+
+/* Theme portfolio etape 3 : voile bas renforce, badges au-dessus, bouton produit en haut a droite */
+.shop-card-media::after { height: 72%; background: linear-gradient(to top, rgb(10 14 21 / .72), rgb(10 14 21 / .18) 55%, transparent); }
+.shop-card-badges { z-index: 2; }
+.shop-view-product { top: var(--space-3); right: var(--space-3); bottom: auto; z-index: 2; }
