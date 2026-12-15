@@ -640,15 +640,15 @@ input[type="file"]::file-selector-button {
 }
 .brand-copy small {
   font-family: var(--font-mono);
-  font-size: .62rem;
+  font-size: .58rem;
   font-weight: 500;
-  letter-spacing: .14em;
+  letter-spacing: .10em;
   text-transform: uppercase;
 }
 /* Pied de page sombre : Teyi en blanc, lawson garde le degrade */
 .brand-footer .brand-name-teyi { color: #fff; }
 .brand-footer .brand-copy small {
-  letter-spacing: .08em;
+  letter-spacing: .06em;
   text-transform: none;
 }
 @media (max-width: 419.98px) {
