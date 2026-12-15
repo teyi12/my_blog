@@ -655,22 +655,35 @@ input[type="file"]::file-selector-button {
   .brand-copy strong.brand-name { font-size: 1.15rem; }
 }
 
-/* En-tete : logo a gauche, navigation a droite, espacement aere (desktop) */
+/* En-tete : logo a gauche, navigation a droite, une seule ligne (desktop) */
 @media (min-width: 1200px) {
-  .header-layout { grid-template-columns: auto minmax(0, 1fr); gap: clamp(1rem, 2vw, 2rem); }
-  .header-layout > .brand { justify-self: start; }
+  /* Specificite renforcee : sans elle, Bootstrap (.navbar > .container-xl,
+     display:flex + flex-wrap:wrap) ecrase le grid et la navigation passe
+     sur une deuxieme ligne quand l'espacement la fait depasser. */
+  .site-header .navbar > .header-layout {
+    display: grid;
+    flex-wrap: nowrap;
+    grid-template-columns: auto minmax(0, 1fr);
+    gap: clamp(.75rem, 1.5vw, 1.5rem);
+  }
+  .header-layout > .brand { justify-self: start; min-width: 0; }
   .site-navigation-panel {
-    grid-template-columns: auto auto;
+    grid-template-columns: minmax(0, auto) auto;
     justify-content: end;
     justify-self: end;
-    gap: clamp(.85rem, 1.8vw, 1.6rem);
+    min-width: 0;
+    gap: clamp(.6rem, 1.2vw, 1.2rem);
   }
-  .main-nav { gap: clamp(.15rem, .6vw - .25rem, .4rem); }
+  .main-nav { flex-wrap: nowrap; min-width: 0; gap: clamp(.05rem, .45vw - .2rem, .3rem); }
   .main-nav .nav-link {
-    padding: .55rem clamp(.6rem, 1vw - .2rem, .9rem);
-    font-size: .95rem;
+    padding: .55rem clamp(.45rem, .8vw - .15rem, .75rem);
+    font-size: .92rem;
     white-space: nowrap;
   }
-  .header-actions { gap: clamp(.55rem, .9vw, .85rem); }
-  .language-switcher { gap: .3rem; }
+  .header-actions { flex-wrap: nowrap; gap: clamp(.4rem, .7vw, .65rem); }
+  .language-switcher { gap: .15rem; }
+  .language-button { min-width: 2.3rem; padding-inline: .35rem; }
+  .account-name { max-width: 84px; }
+  .auth-actions { flex-wrap: nowrap; }
+  .auth-actions .btn { padding: .5rem .8rem; font-size: .9rem; white-space: nowrap; }
 }
