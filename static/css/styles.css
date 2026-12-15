@@ -655,7 +655,7 @@ input[type="file"]::file-selector-button {
   .brand-copy strong.brand-name { font-size: 1.15rem; }
 }
 
-/* En-tete : logo a gauche, navigation compacte a droite (desktop) */
+/* En-tete : logo a gauche, navigation a droite, espacement aere (desktop) */
 @media (min-width: 1200px) {
   .header-layout { grid-template-columns: auto minmax(0, 1fr); gap: clamp(1rem, 2vw, 2rem); }
   .header-layout > .brand { justify-self: start; }
@@ -663,9 +663,14 @@ input[type="file"]::file-selector-button {
     grid-template-columns: auto auto;
     justify-content: end;
     justify-self: end;
-    gap: clamp(.6rem, 1.2vw, 1rem);
+    gap: clamp(.85rem, 1.8vw, 1.6rem);
   }
-  .main-nav { gap: .05rem; }
-  .main-nav .nav-link { padding: .55rem .55rem; font-size: .95rem; white-space: nowrap; }
-  .header-actions { gap: .45rem; }
+  .main-nav { gap: clamp(.15rem, .6vw - .25rem, .4rem); }
+  .main-nav .nav-link {
+    padding: .55rem clamp(.6rem, 1vw - .2rem, .9rem);
+    font-size: .95rem;
+    white-space: nowrap;
+  }
+  .header-actions { gap: clamp(.55rem, .9vw, .85rem); }
+  .language-switcher { gap: .3rem; }
 }
