@@ -621,3 +621,36 @@ input[type="file"]::file-selector-button {
 @media (max-width: 767.98px) {
   .card-overlay-title { font-size: clamp(1.35rem, 6vw, 1.8rem); }
 }
+
+
+/* Logo abeille : nom stylise Teyi + lawson en degrade, slogan mono */
+.brand-copy strong.brand-name {
+  font-family: var(--font-display);
+  font-size: 1.35rem;
+  font-weight: 800;
+  line-height: 1;
+  letter-spacing: -.03em;
+}
+.brand-name-teyi { color: #0e1526; }
+.brand-name-lawson {
+  background: linear-gradient(92deg, #b45309, #f59e0b 55%, #f5b53f);
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+}
+.brand-copy small {
+  font-family: var(--font-mono);
+  font-size: .58rem;
+  font-weight: 500;
+  letter-spacing: .10em;
+  text-transform: uppercase;
+}
+/* Pied de page sombre : Teyi en blanc, lawson garde le degrade */
+.brand-footer .brand-name-teyi { color: #fff; }
+.brand-footer .brand-copy small {
+  letter-spacing: .06em;
+  text-transform: none;
+}
+@media (max-width: 419.98px) {
+  .brand-copy strong.brand-name { font-size: 1.15rem; }
+}
