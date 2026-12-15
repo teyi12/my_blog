@@ -49,7 +49,7 @@
       <div class="container-xl header-layout">
         <a class="navbar-brand brand" href="{% url 'home' %}" aria-label="{% translate "Teyilawson — Accueil" %}">
           <span class="brand-mark"><img src="{% static 'logo.webp' %}" alt="" width="48" height="48"></span>
-          <span class="brand-copy"><strong>Teyilawson</strong><small>{% translate "Explorer · Comprendre · Choisir" %}</small></span>
+          <span class="brand-copy"><strong class="brand-name"><span class="brand-name-teyi">Teyi</span><span class="brand-name-lawson">lawson</span></strong><small>{% translate "Explorer · Comprendre · Choisir" %}</small></span>
         </a>
         <div class="mobile-header-actions">
           <a class="header-icon" href="{% url 'shop:panier' %}"{% if panier_items_count %} aria-label="{% blocktranslate count counter=panier_items_count %}Voir le panier, {{ counter }} article{% plural %}Voir le panier, {{ counter }} articles{% endblocktranslate %}"{% else %} aria-label="{% translate "Voir le panier" %}"{% endif %}>
@@ -131,7 +131,7 @@
   <footer class="site-footer">
     <div class="container-xl">
       <div class="footer-grid">
-        <div class="footer-brand"><a class="brand brand-footer" href="{% url 'home' %}"><span class="brand-mark"><img src="{% static 'logo.webp' %}" alt="" width="44" height="44"></span><span class="brand-copy"><strong>Teyilawson</strong><small>{% translate "Des récits, des idées et une boutique choisie." %}</small></span></a></div>
+        <div class="footer-brand"><a class="brand brand-footer" href="{% url 'home' %}"><span class="brand-mark"><img src="{% static 'logo.webp' %}" alt="" width="44" height="44"></span><span class="brand-copy"><strong class="brand-name"><span class="brand-name-teyi">Teyi</span><span class="brand-name-lawson">lawson</span></strong><small>{% translate "Des récits, des idées et une boutique choisie." %}</small></span></a></div>
         <div><h2 class="footer-title">{% translate "Explorer" %}</h2><ul class="footer-links"><li><a href="{% url 'articles:articles' %}">{% translate "Articles" %}</a></li><li><a href="{% url 'videos:list' %}">{% translate "Vidéos" %}</a></li><li><a href="{% url 'shop:liste' %}">{% translate "Boutique" %}</a></li></ul></div>
         <div><h2 class="footer-title">{% translate "Nous contacter" %}</h2><ul class="footer-links"><li><a href="{% url 'about' %}">{% translate "À propos" %}</a></li><li><a href="{% url 'contact' %}">{% translate "Contact" %}</a></li><li><a href="{% url 'monetization:partenariat' %}">{% translate "Partenariats" %}</a></li><li><a href="{% url 'monetization:abonnements' %}">{% translate "Premium" %}</a></li></ul></div>
         <div><h2 class="footer-title">{% translate "Votre espace" %}</h2><ul class="footer-links">{% if user.is_authenticated %}<li><a href="{% url 'accounts:profile' %}">{% translate "Mon profil" %}</a></li><li><a href="{% url 'shop:mes_commandes' %}">{% translate "Mes commandes" %}</a></li>{% else %}<li><a href="{% url 'accounts:login' %}">{% translate "Connexion" %}</a></li><li><a href="{% url 'accounts:register' %}">{% translate "S’inscrire" %}</a></li>{% endif %}</ul></div>
