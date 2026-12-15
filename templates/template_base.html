@@ -65,7 +65,7 @@
             <span class="site-navigation-panel-title">Teyilawson</span>
             <button class="site-navigation-close" type="button" aria-label="{% translate "Fermer le menu" %}" data-site-navigation-close hidden><i class="fa-solid fa-xmark" aria-hidden="true"></i></button>
           </div>
-          <ul class="navbar-nav main-nav mx-lg-auto">
+          <ul class="navbar-nav main-nav">
             <li class="nav-item"><a class="nav-link{% if request.resolver_match.url_name == 'home' %} is-current{% endif %}"{% if request.resolver_match.url_name == 'home' %} aria-current="page"{% endif %} href="{% url 'home' %}">{% translate "Accueil" %}</a></li>
             <li class="nav-item"><a class="nav-link{% if request.resolver_match.namespace == 'articles' %} is-current{% endif %}"{% if request.resolver_match.namespace == 'articles' %} aria-current="page"{% endif %} href="{% url 'articles:articles' %}">{% translate "Articles" %}</a></li>
             <li class="nav-item"><a class="nav-link{% if request.resolver_match.namespace == 'videos' %} is-current{% endif %}"{% if request.resolver_match.namespace == 'videos' %} aria-current="page"{% endif %} href="{% url 'videos:list' %}">{% translate "Vidéos" %}</a></li>

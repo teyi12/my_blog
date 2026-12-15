@@ -654,3 +654,18 @@ input[type="file"]::file-selector-button {
 @media (max-width: 419.98px) {
   .brand-copy strong.brand-name { font-size: 1.15rem; }
 }
+
+/* En-tete : logo a gauche, navigation compacte a droite (desktop) */
+@media (min-width: 1200px) {
+  .header-layout { grid-template-columns: auto minmax(0, 1fr); gap: clamp(1rem, 2vw, 2rem); }
+  .header-layout > .brand { justify-self: start; }
+  .site-navigation-panel {
+    grid-template-columns: auto auto;
+    justify-content: end;
+    justify-self: end;
+    gap: clamp(.6rem, 1.2vw, 1rem);
+  }
+  .main-nav { gap: .05rem; }
+  .main-nav .nav-link { padding: .55rem .55rem; font-size: .95rem; white-space: nowrap; }
+  .header-actions { gap: .45rem; }
+}
