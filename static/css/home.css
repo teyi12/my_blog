@@ -824,3 +824,31 @@
     transition: none;
   }
 }
+
+/* Theme portfolio etape 2 : en-tetes cartes en degrades */
+.home-card-media, .home-product-media { background: var(--gradient-orange); }
+.home-editorial-grid > :nth-child(4n+2) .home-card-media,
+.home-video-grid > :nth-child(2n) .home-card-media { background: var(--gradient-violet); }
+.home-editorial-grid > :nth-child(4n+3) .home-card-media { background: var(--gradient-turquoise); }
+.home-editorial-grid > :nth-child(4n) .home-card-media { background: var(--gradient-vert); }
+.home-card-media::after, .home-product-media::after {
+  position: absolute; inset: auto 0 0; height: 55%; content: "";
+  background: linear-gradient(to top, rgb(10 14 21 / .45), transparent);
+  pointer-events: none;
+}
+.home-media-placeholder { color: #fff; background: var(--gradient-orange); font-family: var(--font-display); }
+.home-card-meta, .home-product-category {
+  font-family: var(--font-mono); font-size: .7rem; font-weight: 600;
+  letter-spacing: .09em; text-transform: uppercase;
+}
+.home-product-badge {
+  z-index: 1; border: 1px solid rgb(255 255 255 / .35); border-radius: var(--radius-pill);
+  color: #fff; background: rgb(10 14 21 / .45); font-family: var(--font-mono);
+  font-size: .68rem; font-weight: 600; letter-spacing: .08em; text-transform: uppercase;
+  backdrop-filter: blur(4px);
+}
+.home-play-icon { z-index: 1; color: #fff; background: rgb(10 14 21 / .45); border: 1px solid rgb(255 255 255 / .5); backdrop-filter: blur(4px); }
+
+/* Theme portfolio etape 3 : voile bas renforce, badges et lecture au-dessus */
+.home-card-media::after, .home-product-media::after { height: 72%; background: linear-gradient(to top, rgb(10 14 21 / .72), rgb(10 14 21 / .18) 55%, transparent); }
+.home-product-badge, .home-play-icon { z-index: 2; }

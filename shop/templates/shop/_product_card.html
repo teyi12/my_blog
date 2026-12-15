@@ -13,6 +13,7 @@
       {% if produit.stock_est_gere and produit.stock == 0 %}<span class="badge badge-danger shop-type-badge">{% translate "Indisponible" %}</span>{% endif %}
     </span>
 
+    <h2 class="card-overlay-title">{{ produit.localized_name }}</h2>
     <span class="shop-view-product">{% translate "Voir le produit" %} <i class="fa-solid fa-arrow-right" aria-hidden="true"></i></span>
   </a>
 
@@ -23,7 +24,6 @@
       <span class="shop-category">{% translate "Collection Teyilawson" %}</span>
     {% endif %}
 
-    <h2><a href="{% url 'shop:detail' slug=produit.slug %}">{{ produit.localized_name }}</a></h2>
     {% if produit.localized_description %}<p class="shop-card-description">{{ produit.localized_description|striptags|truncatewords:18 }}</p>{% endif %}
 
     {% if produit.stock_est_gere %}

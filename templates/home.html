@@ -182,6 +182,7 @@
               {% else %}
                 <span class="home-media-placeholder" aria-hidden="true"><i class="fa-regular fa-newspaper"></i></span>
               {% endif %}
+              <h3 class="card-overlay-title">{{ article.titre }}</h3>
             </a>
             <div class="home-card-body">
               <div class="home-card-meta">
@@ -189,7 +190,6 @@
                 {% if article.is_premium %}<span class="badge badge-warning"><i class="fa-solid fa-star" aria-hidden="true"></i> {% translate "Premium" %}</span>{% endif %}
                 <time datetime="{{ article.date_publication|date:'Y-m-d' }}">{{ article.date_publication|date:"d F Y" }}</time>
               </div>
-              <h3><a href="{% url 'articles:article_detail' slug=article.slug %}">{{ article.titre }}</a></h3>
               {% if article.is_premium and not premium_access %}
               <p>{% translate "Cet article est réservé aux abonnés." %}</p>
               {% else %}
@@ -238,6 +238,7 @@
                 <img src="{% static 'images/video-placeholder.svg' %}" alt="{{ video.resolved_miniature_alt }}" width="1280" height="720" loading="lazy">
               {% endif %}
               <span class="home-play-icon" aria-hidden="true"><i class="fa-solid fa-play"></i></span>
+              <h3 class="card-overlay-title">{{ video.titre }}</h3>
             </a>
             <div class="home-card-body">
               <div class="home-card-meta">
@@ -245,7 +246,6 @@
                 {% if video.is_premium %}<span class="badge badge-warning"><i class="fa-solid fa-star" aria-hidden="true"></i> {% translate "Premium" %}</span>{% endif %}
                 <time datetime="{{ video.date_publication|date:'Y-m-d' }}">{{ video.date_publication|date:"d F Y" }}</time>
               </div>
-              <h3><a href="{% url 'videos:detail' slug=video.slug %}">{{ video.titre }}</a></h3>
               {% if video.is_premium and not premium_access %}
               <p>{% translate "Cette vidéo est réservée aux abonnés." %}</p>
               {% else %}
@@ -291,10 +291,10 @@
                 <span class="home-media-placeholder" aria-hidden="true"><i class="fa-solid fa-bag-shopping"></i></span>
               {% endif %}
               <span class="badge badge-neutral home-product-badge">{% translate "En vedette" %}</span>
+              <h3 class="card-overlay-title">{{ produit.localized_name }}</h3>
             </a>
             <div class="home-product-body">
               {% if produit.categorie %}<span class="home-product-category">{{ produit.categorie.nom }}</span>{% endif %}
-              <h3><a href="{% url 'shop:detail' slug=produit.slug %}">{{ produit.localized_name }}</a></h3>
               {% if produit.localized_description %}<p>{{ produit.localized_description|truncatewords:18 }}</p>{% endif %}
               <div class="home-product-footer">
                 <strong>{{ produit.prix }} €</strong>

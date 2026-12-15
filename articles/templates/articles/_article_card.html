@@ -24,6 +24,7 @@
         <span class="badge badge-neutral article-badge">{% translate "Sponsorisé" %}</span>
       {% endif %}
     </span>
+    <h2 class="card-overlay-title">{{ article.titre }}</h2>
   </a>
 
   <div class="article-card-body">
@@ -40,12 +41,6 @@
         <span>{{ article.auteur.get_full_name|default:article.auteur.email }}</span>
       {% endif %}
     </div>
-
-    <h2>
-      <a href="{% url 'articles:article_detail' slug=article.slug %}">
-        {{ article.titre }}
-      </a>
-    </h2>
 
     {% if article.is_premium and not premium_access %}
       <div class="article-premium-lock">

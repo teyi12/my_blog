@@ -14,13 +14,13 @@
       {% if video.is_premium %}<span class="badge badge-warning video-badge video-badge-premium"><i class="fa-solid fa-star" aria-hidden="true"></i> {% translate "Premium" %}</span>{% endif %}
       <span class="badge badge-success video-badge"><i class="fa-solid fa-check" aria-hidden="true"></i> {% translate "Publiée" %}</span>
     </span>
+    <h2 class="card-overlay-title">{{ video.titre }}</h2>
   </a>
   <div class="video-card-body">
     <div class="video-meta">
       {% if video.categorie %}<span class="video-category">{{ video.categorie.nom }}</span><span aria-hidden="true">·</span>{% endif %}
       <time datetime="{{ video.date_publication|date:'Y-m-d' }}">{{ video.date_publication|date:"d F Y" }}</time>
     </div>
-    <h2><a href="{% url 'videos:detail' slug=video.slug %}">{{ video.titre }}</a></h2>
     {% if video.is_premium and not premium_access %}
       <div class="video-premium-lock"><i class="fa-solid fa-lock" aria-hidden="true"></i><p>{% translate "Cette vidéo est réservée aux abonnés." %}</p></div>
       <a class="btn btn-soft btn-sm video-premium-cta" href="{% url 'videos:detail' slug=video.slug %}"><i class="fa-solid fa-crown" aria-hidden="true"></i> {% translate "Accès Premium" %}</a>
