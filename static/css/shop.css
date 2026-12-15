@@ -1200,3 +1200,22 @@ a.shop-category:hover {
     transition: none;
   }
 }
+
+/* Theme portfolio etape 2 : en-tetes cartes en degrades (boutique = ambre/orange) */
+.shop-card-media { background: var(--gradient-orange); }
+.shop-grid > :nth-child(4n+2) .shop-card-media { background: var(--gradient-violet); }
+.shop-grid > :nth-child(4n+3) .shop-card-media { background: var(--gradient-turquoise); }
+.shop-grid > :nth-child(4n) .shop-card-media { background: var(--gradient-vert); }
+.shop-card-media::after {
+  position: absolute; inset: auto 0 0; height: 55%; content: "";
+  background: linear-gradient(to top, rgb(10 14 21 / .45), transparent);
+  pointer-events: none;
+}
+.shop-category { font-family: var(--font-mono); font-weight: 600; }
+.shop-featured-badge, .shop-type-badge {
+  border: 1px solid rgb(255 255 255 / .35); color: #fff;
+  background: rgb(10 14 21 / .45); font-family: var(--font-mono);
+  font-size: .68rem; letter-spacing: .08em; text-transform: uppercase;
+  backdrop-filter: blur(4px);
+}
+.shop-view-product { z-index: 1; }

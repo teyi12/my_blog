@@ -493,3 +493,26 @@
     transition: none;
   }
 }
+
+/* Theme portfolio etape 2 : en-tetes cartes en degrades */
+.video-card-media { background: var(--gradient-turquoise); }
+.videos-grid > :nth-child(4n+2) .video-card-media { background: var(--gradient-violet); }
+.videos-grid > :nth-child(4n+3) .video-card-media { background: var(--gradient-orange); }
+.videos-grid > :nth-child(4n) .video-card-media { background: var(--gradient-vert); }
+.video-card-media::after {
+  position: absolute; inset: auto 0 0; height: 55%; content: "";
+  background: linear-gradient(to top, rgb(10 14 21 / .45), transparent);
+  pointer-events: none;
+}
+.video-locked-media { color: #fff; background: var(--gradient-turquoise); }
+.video-category, .video-meta {
+  font-family: var(--font-mono); font-size: .7rem; font-weight: 600;
+  letter-spacing: .09em; text-transform: uppercase;
+}
+.video-badge {
+  border: 1px solid rgb(255 255 255 / .35); color: #fff;
+  background: rgb(10 14 21 / .45); font-family: var(--font-mono);
+  font-size: .68rem; letter-spacing: .08em; text-transform: uppercase;
+  backdrop-filter: blur(4px);
+}
+.video-play-icon { z-index: 1; background: rgb(10 14 21 / .45); backdrop-filter: blur(4px); }
