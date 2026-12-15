@@ -120,7 +120,8 @@
 }
 
 *, *::before, *::after { box-sizing: border-box; }
-html { scroll-behavior: smooth; }
+/* Base typographique +0,75 pt (16px -> 17px) : toutes les tailles en rem suivent proportionnellement. */
+html { scroll-behavior: smooth; font-size: 17px; }
 body { min-height: 100vh; margin: 0; background: var(--page-bg); color: var(--ink-950); font-family: var(--font-sans); line-height: 1.65; overflow-wrap: break-word; text-rendering: optimizeLegibility; }
 img, svg, video { max-width: 100%; }
 input, select, textarea, button { max-width: 100%; }
